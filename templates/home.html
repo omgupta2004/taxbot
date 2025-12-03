@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - AutoTaxBot{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>📊 AutoTaxBot Dashboard</h1>
+    <p>Intelligent Tax Filing Automation for Indian Businesses</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0;">
+    <div class="card" style="text-align: center;">
+        <h2>{{ total_profiles }}</h2>
+        <p>Business Profiles</p>
+    </div>
+    <div class="card" style="text-align: center;">
+        <h2>{{ recent_calculations.count }}</h2>
+        <p>Tax Calculations</p>
+    </div>
+    <div class="card" style="text-align: center;">
+        <h2>AI Powered</h2>
+        <p>RAG System Active</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Quick Actions</h2>
+    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+        <a href="{% url 'create_profile' %}" class="btn">➕ Create New Profile</a>
+        <a href="{% url 'about' %}" class="btn btn-secondary">ℹ️ About System</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Business Profiles</h2>
+    {% if profiles %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Business Name</th>
+                    <th>PAN</th>
+                    <th>Sector</th>
+                    <th>Location ID</th>
+                    <th>Annual Turnover</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in profiles %}
+                <tr>
+                    <td>{{ profile.business_name }}</td>
+                    <td>{{ profile.pan_number }}</td>
+                    <td>{{ profile.get_sector_display }}</td>
+                    <td>{{ profile.location_id }}</td>
+                    <td>₹{{ profile.annual_turnover|floatformat:2 }}</td>
+                    <td>
+                        <a href="{% url 'profile_detail' profile.id %}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No business profiles found. Create your first profile to get started!</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Recent Tax Calculations</h2>
+    {% if recent_calculations %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Business</th>
+                    <th>FY</th>
+                    <th>Quarter</th>
+                    <th>Total TDS</th>
+                    <th>Advance Tax</th>
+                    <th>Risk Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for calc in recent_calculations %}
+                <tr>
+                    <td>{{ calc.profile.business_name }}</td>
+                    <td>{{ calc.financial_year }}</td>
+                    <td>{{ calc.quarter }}</td>
+                    <td>₹{{ calc.total_tds|floatformat:2 }}</td>
+                    <td>₹{{ calc.advance_tax_amount|floatformat:2 }}</td>
+                    <td>{{ calc.risk_score|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No calculations yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

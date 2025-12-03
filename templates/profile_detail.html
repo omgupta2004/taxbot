@@ -1,0 +1,127 @@
+<!-- templates/profile_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.business_name }} - AutoTaxBot{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1> {{ profile.business_name }}</h1>
+    <p><strong>PAN:</strong> {{ profile.pan_number }}</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+    <div class="card">
+        <h3>Business Information</h3>
+        <p><strong>Sector:</strong> {{ profile.get_sector_display }}</p>
+        <p><strong>Location ID:</strong> {{ profile.location_id }}</p>
+        <p><strong>District:</strong> {{ profile.district }}</p>
+        <p><strong>Annual Turnover:</strong> ₹{{ profile.annual_turnover|floatformat:2 }}</p>
+        <p><strong>Employees:</strong> {{ profile.employee_count }}</p>
+        <p><strong>Created:</strong> {{ profile.created_at|date:"d M Y" }}</p>
+    </div>
+    
+    <div class="card">
+        <h3>Quick Actions</h3>
+        <a href="{% url 'calculate_taxes' profile.id %}" class="btn" style="display: block; margin: 0.5rem 0; text-align: center;">
+            $ Calculate Taxes
+        </a>
+        <a href="{% url 'get_recommendations' profile.id %}" class="btn btn-secondary" style="display: block; margin: 0.5rem 0; text-align: center;">
+             Get AI Recommendations
+        </a>
+        <a href="{% url 'upload_document' profile.id %}" class="btn btn-secondary" style="display: block; margin: 0.5rem 0; text-align: center;">
+             Upload Document
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Tax Calculations History</h2>
+    {% if calculations %}
+        <table>
+            <thead>
+                <tr>
+                    <th>FY</th>
+                    <th>Quarter</th>
+                    <th>TDS Salary</th>
+                    <th>TDS Contractor</th>
+                    <th>TDS Rent</th>
+                    <th>TDS Professional</th>
+                    <th>Total TDS</th>
+                    <th>Advance Tax</th>
+                    <th>Professional Tax</th>
+                    <th>Risk Score</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for calc in calculations %}
+                <tr>
+                    <td>{{ calc.financial_year }}</td>
+                    <td>{{ calc.quarter }}</td>
+                    <td>₹{{ calc.tds_salary|floatformat:2 }}</td>
+                    <td>₹{{ calc.tds_contractor|floatformat:2 }}</td>
+                    <td>₹{{ calc.tds_rent|floatformat:2 }}</td>
+                    <td>₹{{ calc.tds_professional|floatformat:2 }}</td>
+                    <td><strong>₹{{ calc.total_tds|floatformat:2 }}</strong></td>
+                    <td>₹{{ calc.advance_tax_amount|floatformat:2 }}</td>
+                    <td>₹{{ calc.professional_tax|floatformat:2 }}</td>
+                    <td>{{ calc.risk_score|floatformat:2 }}</td>
+                    <td>
+                        <a href="{% url 'calculation_result' calc.id %}" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No tax calculations yet. Click "Calculate Taxes" to start.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>AI Recommendations</h2>
+    {% if recommendations %}
+        {% for rec in recommendations %}
+        <div style="border: 2px solid #000; padding: 1rem; margin: 1rem 0;">
+            <p><strong>Risk Level:</strong> {{ rec.risk_level }} | <strong>Confidence:</strong> {{ rec.confidence_score|floatformat:2 }}</p>
+            <p><strong>Generated:</strong> {{ rec.generated_date|date:"d M Y, h:i A" }}</p>
+            <p style="margin-top: 1rem;">{{ rec.recommendation_text }}</p>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No AI recommendations yet. Click "Get AI Recommendations" to generate insights.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Documents</h2>
+    {% if documents %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Document Type</th>
+                    <th>Upload Date</th>
+                    <th>Status</th>
+                    <th>File</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in documents %}
+                <tr>
+                    <td>{{ doc.document_type }}</td>
+                    <td>{{ doc.upload_date|date:"d M Y" }}</td>
+                    <td>{{ doc.get_processed_status_display }}</td>
+                    <td><a href="{{ doc.document_file.url }}" target="_blank">Download</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No documents uploaded yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <a href="{% url 'home' %}" class="btn btn-secondary">← Back to Dashboard</a>
+</div>
+{% endblock %}

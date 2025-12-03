@@ -1,0 +1,88 @@
+<!-- templates/calculation_result.html -->
+{% extends 'base.html' %}
+
+{% block title %}Tax Calculation Result - AutoTaxBot{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>✅ Tax Calculation Complete</h1>
+    <p><strong>Business:</strong> {{ profile.business_name }} ({{ profile.pan_number }})</p>
+    <p><strong>Period:</strong> {{ calculation.financial_year }} - {{ calculation.quarter }}</p>
+    <p><strong>Calculated On:</strong> {{ calculation.calculated_at|date:"d M Y, h:i A" }}</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+    <div class="card">
+        <h2>TDS Breakdown</h2>
+        <table>
+            <tr>
+                <th>Component</th>
+                <th>Amount</th>
+            </tr>
+            <tr>
+                <td>TDS on Salary (192)</td>
+                <td>₹{{ calculation.tds_salary|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>TDS on Contractor (194C)</td>
+                <td>₹{{ calculation.tds_contractor|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>TDS on Rent (194I)</td>
+                <td>₹{{ calculation.tds_rent|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>TDS on Professional (194J)</td>
+                <td>₹{{ calculation.tds_professional|floatformat:2 }}</td>
+            </tr>
+            <tr style="background-color: #f0f0f0;">
+                <td><strong>Total TDS</strong></td>
+                <td><strong>₹{{ calculation.total_tds|floatformat:2 }}</strong></td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="card">
+        <h2>Other Tax Obligations</h2>
+        <table>
+            <tr>
+                <th>Tax Type</th>
+                <th>Amount</th>
+            </tr>
+            <tr>
+                <td>Advance Tax ({{ calculation.quarter }})</td>
+                <td>₹{{ calculation.advance_tax_amount|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Professional Tax (Annual)</td>
+                <td>₹{{ calculation.professional_tax|floatformat:2 }}</td>
+            </tr>
+        </table>
+        
+        <h3 style="margin-top: 2rem;">Risk Assessment</h3>
+        <p><strong>Risk Score:</strong> {{ calculation.risk_score|floatformat:2 }}/5.0</p>
+        <p><strong>Audit Risk:</strong> {{ calculation.audit_risk|floatformat:2 }}/5.0</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>💡 Recommendations</h2>
+    <ul style="list-style-position: inside;">
+        <li>Ensure TDS payment by 7th of next month</li>
+        <li>File quarterly TDS returns within due date</li>
+        <li>Pay advance tax by the due date for {{ calculation.quarter }}</li>
+        <li>Keep records of all deductions for audit purposes</li>
+        {% if calculation.risk_score > 3 %}
+        <li><strong>⚠️ High Risk Alert:</strong> Consider consulting a tax professional</li>
+        {% endif %}
+    </ul>
+</div>
+
+<div class="card">
+    <div style="display: flex; gap: 1rem;">
+        <a href="{% url 'profile_detail' profile.id %}" class="btn">View Profile</a>
+        <a href="{% url 'calculate_taxes' profile.id %}" class="btn btn-secondary">New Calculation</a>
+        <a href="{% url 'home' %}" class="btn btn-secondary">Dashboard</a>
+    </div>
+</div>
+{% endblock %}

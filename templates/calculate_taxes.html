@@ -1,0 +1,80 @@
+<!-- templates/calculate_taxes.html -->
+{% extends 'base.html' %}
+
+{% block title %}Calculate Taxes - {{ profile.business_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>💰 Calculate Taxes</h1>
+    <p>Business: <strong>{{ profile.business_name }}</strong> ({{ profile.pan_number }})</p>
+</div>
+
+<div class="card">
+    <form method="POST">
+        {% csrf_token %}
+
+        <h2>Period Information</h2>
+
+        <div class="form-group">
+            <label class="form-label" for="financial_year">Financial Year *</label>
+            <input type="text" class="form-control" id="financial_year" name="financial_year" placeholder="2024-25"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="quarter">Quarter *</label>
+          
+            <select class="form-control" id="quarter" name="quarter" required>
+                <option value="">Select Quarter</option>
+                <option value="Q1">Q1 (Apr–Jun)</option>
+                <option value="Q2">Q2 (Jul–Sep)</option>
+                <option value="Q3">Q3 (Oct–Dec)</option>
+                <option value="Q4">Q4 (Jan–Mar)</option>
+            </select>
+
+        </div>
+
+        <h2>Payment Details (for TDS Calculation)</h2>
+
+        <div class="form-group">
+            <label class="form-label" for="salary_payments">Total Salary Payments (₹)</label>
+            <input type="number" class="form-control" id="salary_payments" name="salary_payments" step="0.01" min="0"
+                value="0">
+            <small>Section 192 - TDS on Salary</small>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="contractor_payments">Contractor Payments (₹)</label>
+            <input type="number" class="form-control" id="contractor_payments" name="contractor_payments" step="0.01"
+                min="0" value="0">
+            <small>Section 194C - TDS on Contractor</small>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="rent_payments">Rent Payments (₹)</label>
+            <input type="number" class="form-control" id="rent_payments" name="rent_payments" step="0.01" min="0"
+                value="0">
+            <small>Section 194I - TDS on Rent</small>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="professional_payments">Professional Service Payments (₹)</label>
+            <input type="number" class="form-control" id="professional_payments" name="professional_payments"
+                step="0.01" min="0" value="0">
+            <small>Section 194J - TDS on Professional Services</small>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn">Calculate Taxes</button>
+            <a href="{% url 'profile_detail' profile.id %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>📋 Tax Information</h2>
+    <p><strong>TDS (Tax Deducted at Source):</strong> Tax deducted when making payments</p>
+    <p><strong>Advance Tax:</strong> Tax paid in advance in installments during the financial year</p>
+    <p><strong>Professional Tax:</strong> State-level tax on employment/profession</p>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Document Analysis - {{ profile.business_name }}{% endblock %}
+
+{% block content %}
+<style>
+    .analysis-card {
+        background-color: #f9f9f9;
+        border: 2px solid #000000;
+        padding: 1.5rem;
+        margin: 1rem 0;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 3px;
+        font-weight: bold;
+        color: #ffffff;
+    }
+    .status-completed { background-color: #2d5016; }
+    .status-processing { background-color: #664d00; }
+    .status-failed { background-color: #8b0000; }
+    .status-pending { background-color: #333333; }
+    
+    .risk-item {
+        padding: 0.75rem;
+        margin: 0.5rem 0;
+        background-color: #fff9e6;
+        border-left: 4px solid #ffcc00;
+    }
+</style>
+
+<div class="card">
+    <h1>Document Analysis</h1>
+    <p><strong>Business:</strong> {{ profile.business_name }}</p>
+    <p><strong>Document Type:</strong> {{ document.document_type }}</p>
+    <p><strong>Upload Date:</strong> {{ document.upload_date|date:"d M Y, H:i" }}</p>
+    <p><strong>Status:</strong> <span class="status-badge status-{{ document.processed_status }}">{{ document.get_processed_status_display }}</span></p>
+</div>
+
+{% if analysis %}
+<div class="card">
+    <h2>Analysis Results</h2>
+    
+    <div class="analysis-card">
+        <h3>Document Information</h3>
+        <p><strong>Document Type Detected:</strong> {{ analysis.document_type }}</p>
+        <p><strong>Data Quality:</strong> {{ analysis.data_quality }}</p>
+        <p><strong>Total Records:</strong> {{ analysis.total_records_analyzed }}</p>
+    </div>
+    
+    <div class="analysis-card">
+        <h3>Financial Summary</h3>
+        {% if analysis.financial_summary %}
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color: #000000; color: #ffffff;">
+                        <th style="padding: 0.75rem; border: 1px solid #000000;">Field</th>
+                        <th style="padding: 0.75rem; border: 1px solid #000000;">Total</th>
+                        <th style="padding: 0.75rem; border: 1px solid #000000;">Average</th>
+                        <th style="padding: 0.75rem; border: 1px solid #000000;">Max</th>
+                        <th style="padding: 0.75rem; border: 1px solid #000000;">Min</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for column, values in analysis.financial_summary.items %}
+                    <tr>
+                        <td style="padding: 0.75rem; border: 1px solid #000000;"><strong>{{ column }}</strong></td>
+                        <td style="padding: 0.75rem; border: 1px solid #000000;">Rs. {{ values.total|floatformat:2 }}</td>
+                        <td style="padding: 0.75rem; border: 1px solid #000000;">Rs. {{ values.average|floatformat:2 }}</td>
+                        <td style="padding: 0.75rem; border: 1px solid #000000;">Rs. {{ values.max|floatformat:2 }}</td>
+                        <td style="padding: 0.75rem; border: 1px solid #000000;">Rs. {{ values.min|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No financial data extracted.</p>
+        {% endif %}
+    </div>
+    
+    <div class="analysis-card">
+        <h3>Risk Indicators</h3>
+        {% if analysis.risk_indicators %}
+            {% for indicator in analysis.risk_indicators %}
+            <div class="risk-item">{{ indicator }}</div>
+            {% endfor %}
+        {% else %}
+            <p>No major risk indicators detected.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <a href="{% url 'profile_detail' profile.id %}" class="btn">Back to Profile</a>
+    <a href="{% url 'get_recommendations' profile.id %}" class="btn btn-secondary">View AI Recommendations</a>
+</div>
+
+{% else %}
+<div class="card">
+    <p>Document analysis is in progress or failed to process.</p>
+    <a href="{% url 'profile_detail' profile.id %}" class="btn">Back to Profile</a>
+</div>
+{% endif %}
+{% endblock %}

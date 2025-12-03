@@ -1,0 +1,409 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Tax Recommendations - {{ profile.business_name }}{% endblock %}
+
+{% block content %}
+<style>
+    .recommendation-header {
+        background: linear-gradient(135deg, #000000 0%, #333333 100%);
+        color: #ffffff;
+        padding: 2rem;
+        margin: -2rem -2rem 2rem -2rem;
+        border: 2px solid #000000;
+    }
+    
+    .meta-info {
+        background-color: #f5f5f5;
+        border-left: 4px solid #000000;
+        padding: 1rem;
+        margin: 1rem 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+    
+    .meta-item {
+        text-align: center;
+    }
+    
+    .meta-label {
+        font-size: 0.85rem;
+        color: #666666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    
+    .meta-value {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #000000;
+        margin-top: 0.5rem;
+    }
+    
+    .section-card {
+        background-color: #ffffff;
+        border: 2px solid #000000;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+    }
+    
+    .section-header {
+        font-size: 1.3rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #000000;
+    }
+    
+    .subsection {
+        margin: 1.5rem 0;
+        padding-left: 1rem;
+        border-left: 3px solid #e0e0e0;
+    }
+    
+    .subsection-title {
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-bottom: 0.75rem;
+        color: #000000;
+    }
+    
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+    }
+    
+    .info-table th,
+    .info-table td {
+        padding: 0.75rem;
+        text-align: left;
+        border: 1px solid #000000;
+    }
+    
+    .info-table th {
+        background-color: #000000;
+        color: #ffffff;
+        font-weight: bold;
+    }
+    
+    .info-table tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+    
+    .step-box {
+        background-color: #f9f9f9;
+        border: 2px solid #e0e0e0;
+        padding: 1rem;
+        margin: 0.75rem 0;
+    }
+    
+    .step-number {
+        background-color: #000000;
+        color: #ffffff;
+        padding: 0.25rem 0.75rem;
+        border-radius: 3px;
+        font-weight: bold;
+        margin-right: 0.5rem;
+    }
+    
+    .highlight-box {
+        background-color: #f5f5f5;
+        border-left: 4px solid #000000;
+        padding: 1rem;
+        margin: 1rem 0;
+    }
+    
+    .date-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+    }
+    
+    .date-item {
+        background-color: #ffffff;
+        border: 2px solid #000000;
+        padding: 1rem;
+        text-align: center;
+    }
+    
+    .date-label {
+        font-weight: bold;
+        color: #000000;
+        margin-bottom: 0.5rem;
+    }
+    
+    .date-value {
+        color: #666666;
+        font-size: 0.95rem;
+    }
+</style>
+
+<div class="card">
+    <div class="recommendation-header">
+        <h1 style="margin: 0; color: #ffffff;">AI Tax Recommendations</h1>
+        <p style="margin: 0.5rem 0 0 0; color: #cccccc;">Automated Analysis & Compliance Guidance</p>
+    </div>
+    
+    <div style="padding: 2rem;">
+        <h2 style="margin-top: 0;">Business Profile</h2>
+        <p><strong>Name:</strong> {{ profile.business_name }}</p>
+        <p><strong>PAN:</strong> {{ profile.pan_number }}</p>
+        <p><strong>Sector:</strong> {{ profile.get_sector_display }}</p>
+        <p><strong>Annual Turnover:</strong> ₹{{ profile.annual_turnover|floatformat:2 }}</p>
+        <p><strong>Employees:</strong> {{ profile.employee_count }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="meta-info">
+        <div class="meta-item">
+            <div class="meta-label">Risk Level</div>
+            <div class="meta-value">{{ recommendation.risk_level }}</div>
+        </div>
+        <div class="meta-item">
+            <div class="meta-label">Confidence Score</div>
+            <div class="meta-value">{{ recommendation.confidence_score|floatformat:2 }}</div>
+        </div>
+        <div class="meta-item">
+            <div class="meta-label">Generated</div>
+            <div class="meta-value">{{ recommendation.generated_date|date:"d M Y" }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="section-card">
+    <div class="section-header">1. TDS Obligations Analysis</div>
+    
+    <p>For <strong>{{ profile.get_sector_display|upper }}</strong> sector with <strong>{{ profile.employee_count }}</strong> employees and annual turnover of <strong>₹{{ profile.annual_turnover|floatformat:0 }}</strong>:</p>
+    
+    <table class="info-table">
+        <thead>
+            <tr>
+                <th>TDS Section</th>
+                <th>Applicability</th>
+                <th>Rate</th>
+                <th>Threshold</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Section 192</strong><br>Salary Payments</td>
+                <td>All employee salaries</td>
+                <td>10%</td>
+                <td>Above ₹50,000/month</td>
+            </tr>
+            <tr>
+                <td><strong>Section 194C</strong><br>Contractor Payments</td>
+                <td>Payments to contractors</td>
+                <td>1% (Individual)<br>2% (Company)</td>
+                <td>Above ₹30,000 (single)<br>₹1,00,000 (annual)</td>
+            </tr>
+            <tr>
+                <td><strong>Section 194I</strong><br>Rent Payments</td>
+                <td>Property rent</td>
+                <td>10%</td>
+                <td>Above ₹1,00,000/month</td>
+            </tr>
+            <tr>
+                <td><strong>Section 194J</strong><br>Professional Services</td>
+                <td>CA, legal, consultancy fees</td>
+                <td>10%</td>
+                <td>Above ₹30,000</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="section-card">
+    <div class="section-header">2. Advance Tax Quarterly Schedule</div>
+    
+    <div class="date-grid">
+        <div class="date-item">
+            <div class="date-label">Q1 (Apr-Jun)</div>
+            <div class="date-value">15% by June 15</div>
+        </div>
+        <div class="date-item">
+            <div class="date-label">Q2 (Jul-Sep)</div>
+            <div class="date-value">45% cumulative by Sep 15</div>
+        </div>
+        <div class="date-item">
+            <div class="date-label">Q3 (Oct-Dec)</div>
+            <div class="date-value">75% cumulative by Dec 15</div>
+        </div>
+        <div class="date-item">
+            <div class="date-label">Q4 (Jan-Mar)</div>
+            <div class="date-value">100% by March 15</div>
+        </div>
+    </div>
+    
+    <div class="highlight-box">
+        <strong>Note:</strong> Advance tax is calculated on estimated annual income. Failure to pay on time attracts interest under Section 234B and 234C.
+    </div>
+</div>
+
+<div class="section-card">
+    <div class="section-header">3. Professional Tax Obligations</div>
+    
+    <div class="subsection">
+        <div class="subsection-title">State-wise Professional Tax</div>
+        <p>Based on location ID <strong>{{ profile.location_id }}</strong>:</p>
+        <ul style="line-height: 2;">
+            <li>Monthly assessment on salary and income</li>
+            <li>Varies by state (typically ₹0-250 per month)</li>
+            <li>Must be deposited monthly to state government</li>
+            <li>Completely separate from income tax and TDS</li>
+            <li>Maximum annual professional tax: ₹2,500 per individual</li>
+        </ul>
+    </div>
+</div>
+
+<div class="section-card">
+    <div class="section-header">4. Risk Assessment for Your Business</div>
+    
+    <table class="info-table">
+        <tr>
+            <th>Risk Factor</th>
+            <th>Assessment</th>
+            <th>Score</th>
+        </tr>
+        <tr>
+            <td>Overall Risk Score</td>
+            <td>Medium Risk</td>
+            <td>2.5/5.0</td>
+        </tr>
+        <tr>
+            <td>Sector Risk</td>
+            <td>Low to Medium</td>
+            <td>Standard compliance required</td>
+        </tr>
+        <tr>
+            <td>Turnover Level</td>
+            <td>Moderate</td>
+            <td>Regular monitoring needed</td>
+        </tr>
+        <tr>
+            <td>Compliance Requirement</td>
+            <td>Standard</td>
+            <td>Quarterly filings mandatory</td>
+        </tr>
+    </table>
+</div>
+
+<div class="section-card">
+    <div class="section-header">5. Compliance Recommendations</div>
+    
+    <div class="step-box">
+        <div><span class="step-number">Step 1</span><strong>Maintain Complete Documentation</strong></div>
+        <ul style="margin-top: 0.5rem; margin-left: 2.5rem;">
+            <li>Keep all invoices, bills, and payment receipts</li>
+            <li>Document all TDS deductions made</li>
+            <li>Maintain detailed bank statements for all transactions</li>
+            <li>Create a systematic filing system (physical and digital)</li>
+        </ul>
+    </div>
+    
+    <div class="step-box">
+        <div><span class="step-number">Step 2</span><strong>Regular TDS Compliance</strong></div>
+        <ul style="margin-top: 0.5rem; margin-left: 2.5rem;">
+            <li>Calculate TDS correctly as per applicable section</li>
+            <li>Deposit TDS within stipulated timelines (by 7th of next month)</li>
+            <li>File quarterly TDS returns (Form 24Q for salary, 26Q for others)</li>
+            <li>Issue TDS certificates (Form 16/16A) to deductees</li>
+        </ul>
+    </div>
+    
+    <div class="step-box">
+        <div><span class="step-number">Step 3</span><strong>Advance Tax Planning</strong></div>
+        <ul style="margin-top: 0.5rem; margin-left: 2.5rem;">
+            <li>Estimate annual income accurately for the financial year</li>
+            <li>Pay advance tax in quarterly installments as per schedule</li>
+            <li>File revised computation if income changes significantly</li>
+            <li>Keep buffer for interest if payment is delayed</li>
+        </ul>
+    </div>
+    
+    <div class="step-box">
+        <div><span class="step-number">Step 4</span><strong>Record Keeping</strong></div>
+        <ul style="margin-top: 0.5rem; margin-left: 2.5rem;">
+            <li>Maintain all tax records for 6 years (as per Income Tax Act)</li>
+            <li>Create digital backups of all important documents</li>
+            <li>Prepare documentation for annual audit if turnover exceeds limits</li>
+            <li>Keep copies of all filed returns and acknowledgments</li>
+        </ul>
+    </div>
+    
+    <div class="step-box">
+        <div><span class="step-number">Step 5</span><strong>Professional Consultation</strong></div>
+        <ul style="margin-top: 0.5rem; margin-left: 2.5rem;">
+            <li>Engage Chartered Accountant for complex transactions</li>
+            <li>Get advance tax planning assistance before start of FY</li>
+            <li>Prepare for income tax audit if applicable (turnover > ₹1 crore)</li>
+            <li>Review tax strategy annually for optimization</li>
+        </ul>
+    </div>
+</div>
+
+<div class="section-card">
+    <div class="section-header">6. Important Dates & Deadlines</div>
+    
+    <table class="info-table">
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Deadline</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Q1 Advance Tax</td>
+                <td>June 15</td>
+                <td>15% of estimated tax</td>
+            </tr>
+            <tr>
+                <td>Q2 Advance Tax</td>
+                <td>September 15</td>
+                <td>45% cumulative</td>
+            </tr>
+            <tr>
+                <td>Q3 Advance Tax</td>
+                <td>December 15</td>
+                <td>75% cumulative</td>
+            </tr>
+            <tr>
+                <td>Q4 Final Payment</td>
+                <td>March 15</td>
+                <td>100% payment before tax filing</td>
+            </tr>
+            <tr>
+                <td>TDS Return (Monthly)</td>
+                <td>7th of next month</td>
+                <td>Deposit TDS to government</td>
+            </tr>
+            <tr>
+                <td>TDS Return (Quarterly)</td>
+                <td>Q1: Jul 31, Q2: Oct 31, Q3: Jan 31, Q4: May 31</td>
+                <td>File Form 24Q/26Q</td>
+            </tr>
+            <tr>
+                <td>Income Tax Return Filing</td>
+                <td>July 31 (Individuals)</td>
+                <td>For businesses: Oct 31 (if audit not required)</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card" style="background-color: #fff9e6; border: 2px solid #ffcc00;">
+    <h3 style="margin-top: 0;">⚠️ Disclaimer</h3>
+    <p style="margin-bottom: 0;">This analysis is based on your business profile and current tax regulations. Tax laws are subject to change. For specific legal and financial advice tailored to your unique situation, please consult with a qualified Chartered Accountant or tax professional.</p>
+</div>
+
+<div class="card">
+    <a href="{% url 'profile_detail' profile.id %}" class="btn">Back to Profile</a>
+    <a href="{% url 'calculate_taxes' profile.id %}" class="btn btn-secondary">Calculate Taxes</a>
+    <a href="{% url 'home' %}" class="btn btn-secondary">Dashboard</a>
+</div>
+{% endblock %}

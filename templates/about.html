@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}About - AutoTaxBot{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>ℹ️ About AutoTaxBot</h1>
+    <p>Intelligent Tax Filing Automation for Indian Businesses</p>
+</div>
+
+<div class="card">
+    <h2>🎯 Project Overview</h2>
+    <p><strong>AutoTaxBot</strong> is an AI-powered tax automation system designed to simplify tax compliance for Indian businesses. It automates the preparation and calculation of various tax obligations including TDS, Advance Tax, and Professional Tax.</p>
+</div>
+
+<div class="card">
+    <a href="{% url 'home' %}" class="btn">← Back to Dashboard</a>
+</div>
+{% endblock %}
